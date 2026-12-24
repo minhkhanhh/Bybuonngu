@@ -1,10 +1,13 @@
 <script lang="ts">
-	import { mediaItems, type MediaItem, type MediaKind } from '../lib/media';
+	import { trackEvent } from '../lib/analytics-client';
+	import type { MediaItem, MediaKind } from '../lib/media';
 	import Intro from '../lib/components/Intro.svelte';
 	import MediaGrid from '../lib/components/MediaGrid.svelte';
 	import MediaLightbox from '../lib/components/MediaLightbox.svelte';
 
 	type Filter = 'all' | MediaKind;
+
+	let { data } = $props();
 
 	const filters: { value: Filter; label: string }[] = [
 		{ value: 'all', label: 'Tất cả' },
@@ -14,6 +17,7 @@
 
 	let filter = $state<Filter>('all');
 	let selectedId = $state<string | null>(null);
+	let mediaItems = $derived(data.mediaItems);
 
 	let imageCount = $derived(mediaItems.filter((item) => item.kind === 'image').length);
 	let videoCount = $derived(mediaItems.filter((item) => item.kind === 'video').length);
@@ -23,6 +27,12 @@
 
 	function selectMedia(item: MediaItem) {
 		selectedId = item.id;
+		trackEvent('media_view', item.id);
+	}
+
+	function selectLightboxMedia(id: string) {
+		selectedId = id;
+		trackEvent('media_view', id);
 	}
 </script>
 
@@ -73,7 +83,7 @@
 	items={filteredItems}
 	selectedId={selectedId}
 	onclose={() => (selectedId = null)}
-	onselect={(id) => (selectedId = id)}
+	onselect={selectLightboxMedia}
 />
 
 <style>

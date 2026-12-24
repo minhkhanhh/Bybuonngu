@@ -4,6 +4,7 @@
 	import favicon from '#lib/assets/Byfavicon.png';
 	import CursorGlow from '../lib/components/CursorGlow.svelte';
 	import SiteHeader from '../lib/components/SiteHeader.svelte';
+	import VisitTracker from '../lib/components/VisitTracker.svelte';
 	import LogoMark from '../lib/components/LogoMark.svelte';
 
 	let { children }: LayoutProps = $props();
@@ -16,6 +17,7 @@
 </svelte:head>
 
 <CursorGlow />
+<VisitTracker />
 <SiteHeader />
 
 <main class="page-shell">

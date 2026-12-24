@@ -25,3 +25,6 @@ vite.config.ts.timestamp-*
 
 # Generated media copies
 /static/media/
+
+# Runtime data (SQLite DB + uploaded media)
+/data/
