@@ -34,8 +34,8 @@
 <Intro />
 
 <section class="hero container">
-	<p class="eyebrow">Bybuonngu / Visual archive</p>
-	<h1>Những khung hình<br />được giữ lại.</h1>
+	<p class="eyebrow">Bybuonngu / By's most memorable moments</p>
+	<h1>Nơi những kí ức<br />được giữ lại.</h1>
 	<p class="hero-copy">
 		Một không gian tối giản để xem ảnh và video — nơi từng khoảnh khắc được sắp xếp lại bằng ánh sáng, chuyển động và khoảng lặng.
 	</p>
