@@ -28,7 +28,7 @@
 
 <svelte:head>
 	<title>Bybuonngu — Ảnh & Video</title>
-	<meta name="description" content="Bybuonngu - Ảnh & Video" />
+	<meta name="description" content="Bybuonngu - Ảnh & Video của By" />
 </svelte:head>
 
 <Intro />
