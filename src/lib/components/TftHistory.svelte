@@ -16,19 +16,32 @@
 	let { tft }: { tft: TftProfile | null } = $props();
 
 	const PAGE_SIZE = 10;
-	let visibleCount = $state(PAGE_SIZE);
+	let page = $state(1);
 	let mounted = $state(false);
 	onMount(() => {
 		mounted = true;
 	});
 
-	let visibleMatches = $derived(tft ? tft.matches.slice(0, visibleCount) : []);
-	let hiddenCount = $derived(tft ? Math.max(0, tft.matches.length - visibleCount) : 0);
-	let currentSet = $derived(tft?.sets.find((s) => s.isCurrent) ?? tft?.sets[0] ?? null);
+	let totalPages = $derived(tft ? Math.max(1, Math.ceil(tft.matches.length / PAGE_SIZE)) : 1);
+	let pageMatches = $derived(
+		tft ? tft.matches.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE) : []
+	);
+	let pageNumbers = $derived.by(() => {
+		const pages: (number | '…')[] = [];
+		const push = (p: number | '…') => {
+			if (pages[pages.length - 1] !== p) pages.push(p);
+		};
+		for (let p = 1; p <= totalPages; p++) {
+			if (p === 1 || p === totalPages || Math.abs(p - page) <= 1) push(p);
+			else if (pages[pages.length - 1] !== '…') push('…');
+		}
+		return pages;
+	});
 
-	function showMore() {
-		visibleCount += PAGE_SIZE;
+	function goToPage(p: number) {
+		page = Math.min(Math.max(1, p), totalPages);
 	}
+	let currentSet = $derived(tft?.sets.find((s) => s.isCurrent) ?? tft?.sets[0] ?? null);
 
 	function unitSortKey(unit: { cost: number | null; name: string }) {
 		return -(unit.cost ?? 0);
@@ -201,7 +214,7 @@
 				<span class="card-hint">{tft.matches.length} trận</span>
 			</div>
 
-			{#each visibleMatches as match (match.id)}
+			{#each pageMatches as match (match.id)}
 				<article class="match-card" style:content-visibility="auto">
 					<div class="match-top">
 						<span class="placement {placementClass(match.placement)}">{match.placement || '—'}</span>
@@ -304,10 +317,41 @@
 				</article>
 			{/each}
 
-			{#if hiddenCount > 0}
-				<button type="button" class="load-more" onclick={showMore}>
-					Xem thêm {Math.min(PAGE_SIZE, hiddenCount)} trận (còn {hiddenCount})
-				</button>
+			{#if totalPages > 1}
+				<nav class="pagination" aria-label="Phân trang trận đấu">
+					<button
+						type="button"
+						class="page-btn"
+						disabled={page <= 1}
+						onclick={() => goToPage(page - 1)}
+						aria-label="Trang trước"
+					>
+						‹
+					</button>
+					{#each pageNumbers as p, pageIndex (pageIndex)}
+						{#if p === '…'}
+							<span class="page-ellipsis">…</span>
+						{:else}
+							<button
+								type="button"
+								class={['page-btn', p === page && 'active']}
+								aria-current={p === page ? 'page' : undefined}
+								onclick={() => goToPage(p)}
+							>
+								{p}
+							</button>
+						{/if}
+					{/each}
+					<button
+						type="button"
+						class="page-btn"
+						disabled={page >= totalPages}
+						onclick={() => goToPage(page + 1)}
+						aria-label="Trang sau"
+					>
+						›
+					</button>
+				</nav>
 			{/if}
 		</div>
 
@@ -773,21 +817,51 @@
 		font-size: 0.74rem;
 	}
 
-	.load-more {
-		align-self: center;
-		border: 1px solid var(--border-strong);
-		border-radius: 999px;
-		background: rgba(255, 255, 255, 0.04);
-		color: var(--text);
-		padding: 0.65rem 1.4rem;
-		font-size: 0.85rem;
-		cursor: pointer;
-		transition: background 180ms ease, border-color 180ms ease;
+	.pagination {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.4rem;
+		margin-top: 0.4rem;
 	}
 
-	.load-more:hover {
-		background: rgba(255, 255, 255, 0.09);
-		border-color: rgba(255, 255, 255, 0.28);
+	.page-btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		min-width: 2.4rem;
+		height: 2.4rem;
+		border: 1px solid var(--border);
+		border-radius: 10px;
+		background: rgba(255, 255, 255, 0.03);
+		color: var(--muted);
+		font-size: 0.85rem;
+		font-weight: 600;
+		cursor: pointer;
+		transition: color 180ms ease, border-color 180ms ease, background 180ms ease;
+		padding: 0 0.5rem;
+	}
+
+	.page-btn:hover:not(:disabled):not(.active) {
+		color: var(--text);
+		border-color: var(--border-strong);
+		background: rgba(255, 255, 255, 0.07);
+	}
+
+	.page-btn.active {
+		background: rgba(255, 255, 255, 0.9);
+		color: #050505;
+		border-color: transparent;
+	}
+
+	.page-btn:disabled {
+		opacity: 0.35;
+		cursor: default;
+	}
+
+	.page-ellipsis {
+		color: var(--faint);
+		padding: 0 0.2rem;
 	}
 
 	.unit-table-wrap {
