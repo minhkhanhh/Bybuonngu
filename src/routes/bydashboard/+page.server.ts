@@ -14,11 +14,18 @@ import {
 	deleteMedia,
 	ensureMediaSeed,
 	getBackdropSettings,
+	getGalleryOrder,
+	getGallerySettings,
 	listAllMedia,
+	listPublicMedia,
 	sanitizeBackdropSettings,
+	sanitizeGallerySettings,
 	selectBackdropMedia,
 	setBackdropSettings,
+	setGalleryOrder,
+	setGallerySettings,
 	setMediaVisible,
+	shuffleGalleryOrder,
 	updateMediaAlt
 } from '../../lib/server/media-store';
 
@@ -30,12 +37,14 @@ export const load: ServerLoad = async (event) => {
 
 	await ensureMediaSeed();
 	const backdropSettings = getBackdropSettings();
-	const [media, stats, dailyVisitors, topMedia, backdropItems] = await Promise.all([
+	const [media, stats, dailyVisitors, topMedia, backdropItems, gallery, galleryOrder] = await Promise.all([
 		listAllMedia(),
 		getOverviewStats(),
 		getDailyVisitors(30),
 		getTopMedia(10),
-		selectBackdropMedia(backdropSettings)
+		selectBackdropMedia(backdropSettings),
+		Promise.resolve(getGallerySettings()),
+		Promise.resolve(getGalleryOrder())
 	]);
 
 	return {
@@ -48,7 +57,9 @@ export const load: ServerLoad = async (event) => {
 		backdrop: {
 			settings: backdropSettings,
 			items: backdropItems
-		}
+		},
+		gallery,
+		galleryOrderCount: galleryOrder.length
 	};
 };
 
@@ -114,7 +125,7 @@ export const actions: Actions = {
 		if (!id) return fail(400, { error: 'Thiếu media.' });
 
 		await setMediaVisible(id, visible);
-		throw redirect(303, '/bydashboard');
+		return { ok: true };
 	},
 
 	deleteMedia: async (event) => {
@@ -161,6 +172,36 @@ export const actions: Actions = {
 
 		setBackdropSettings(settings);
 		throw redirect(303, '/bydashboard?notice=backdrop');
+	},
+
+	updateGallery: async (event) => {
+		const user = await requireDashboard(event);
+		if (!user) return fail(401, { error: 'Unauthorized' });
+
+		const formData = await event.request.formData();
+		const settings = sanitizeGallerySettings({
+			layout: String(formData.get('layout') ?? 'grid'),
+			swapMode: String(formData.get('swapMode') ?? 'none'),
+			intervalSec: Number(formData.get('intervalSec') ?? 8),
+			filmstripSpeedSec: Number(formData.get('filmstripSpeedSec') ?? 45),
+			filmstripRows: Number(formData.get('filmstripRows') ?? 3),
+			filmstripMedia: String(formData.get('filmstripMedia') ?? 'images')
+		});
+
+		setGallerySettings(settings);
+		throw redirect(303, '/bydashboard?notice=gallery');
+	},
+
+	shuffleGallery: async (event) => {
+		const user = await requireDashboard(event);
+		if (!user) return fail(401, { error: 'Unauthorized' });
+
+		const publicItems = await listPublicMedia();
+		if (publicItems.length > 1) {
+			setGalleryOrder(shuffleGalleryOrder(publicItems));
+		}
+
+		throw redirect(303, '/bydashboard?notice=shuffled');
 	},
 
 	changePassword: async (event) => {

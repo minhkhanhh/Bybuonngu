@@ -6,9 +6,14 @@ import { getDb, nowIso, paths } from './db';
 import { findDimensions } from './media-dimensions';
 import {
 	defaultBackdropSettings,
+	defaultGallerySettings,
 	type AdminMediaItem,
 	type BackdropSettings,
 	type BackdropSource,
+	type GalleryLayout,
+	type GalleryMediaFilter,
+	type GallerySettings,
+	type GallerySwapMode,
 	type MediaItem,
 	type MediaKind
 } from '../media';
@@ -113,6 +118,91 @@ export function getBackdropSettings(): BackdropSettings {
 
 export function setBackdropSettings(settings: BackdropSettings) {
 	setSetting('dashboard_backdrop', JSON.stringify(sanitizeBackdropSettings(settings)));
+}
+
+export function sanitizeGallerySettings(input: unknown): GallerySettings {
+	const value = (input ?? {}) as Partial<GallerySettings>;
+	const layouts: GalleryLayout[] = ['grid', 'filmstrip'];
+	const swapModes: GallerySwapMode[] = ['none', 'continuous', 'random'];
+	const mediaFilters: GalleryMediaFilter[] = ['images', 'all'];
+	const toNumber = (value: unknown, fallback: number) => {
+		const parsed = Number(value);
+		return Number.isFinite(parsed) ? parsed : fallback;
+	};
+	const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+	return {
+		layout: layouts.includes(value.layout as GalleryLayout) ? value.layout as GalleryLayout : defaultGallerySettings.layout,
+		swapMode: swapModes.includes(value.swapMode as GallerySwapMode) ? value.swapMode as GallerySwapMode : defaultGallerySettings.swapMode,
+		intervalSec: Math.round(clamp(toNumber(value.intervalSec, defaultGallerySettings.intervalSec), 2, 120)),
+		filmstripSpeedSec: Math.round(clamp(toNumber(value.filmstripSpeedSec, defaultGallerySettings.filmstripSpeedSec), 10, 180)),
+		filmstripRows: Math.round(clamp(toNumber(value.filmstripRows, defaultGallerySettings.filmstripRows), 1, 5)),
+		filmstripMedia: mediaFilters.includes(value.filmstripMedia as GalleryMediaFilter)
+			? value.filmstripMedia as GalleryMediaFilter
+			: defaultGallerySettings.filmstripMedia
+	};
+}
+
+export function getGallerySettings(): GallerySettings {
+	const raw = getSetting('gallery_display');
+	if (!raw) return { ...defaultGallerySettings };
+
+	try {
+		return sanitizeGallerySettings(JSON.parse(raw));
+	} catch {
+		return { ...defaultGallerySettings };
+	}
+}
+
+export function setGallerySettings(settings: GallerySettings) {
+	setSetting('gallery_display', JSON.stringify(sanitizeGallerySettings(settings)));
+}
+
+export function getGalleryOrder(): string[] {
+	const raw = getSetting('gallery_order');
+	if (!raw) return [];
+
+	try {
+		const parsed = JSON.parse(raw);
+		return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string').slice(0, 2000) : [];
+	} catch {
+		return [];
+	}
+}
+
+export function setGalleryOrder(ids: string[]) {
+	setSetting('gallery_order', JSON.stringify(ids.filter((id) => typeof id === 'string').slice(0, 2000)));
+}
+
+export function shuffleGalleryOrder(items: MediaItem[]): string[] {
+	const ids = items.map((item) => item.id);
+	for (let index = ids.length - 1; index > 0; index -= 1) {
+		const swapIndex = Math.floor(Math.random() * (index + 1));
+		[ids[index], ids[swapIndex]] = [ids[swapIndex], ids[index]];
+	}
+	return ids;
+}
+
+export function applyGalleryOrder(items: MediaItem[], order: string[]): MediaItem[] {
+	if (order.length === 0) return items;
+
+	const byId = new Map(items.map((item) => [item.id, item]));
+	const used = new Set<string>();
+	const ordered: MediaItem[] = [];
+
+	for (const id of order) {
+		const item = byId.get(id);
+		if (item && !used.has(id)) {
+			ordered.push(item);
+			used.add(id);
+		}
+	}
+
+	for (const item of items) {
+		if (!used.has(item.id)) ordered.push(item);
+	}
+
+	return ordered;
 }
 
 async function insertMedia(input: {

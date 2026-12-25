@@ -19,26 +19,8 @@
 
 <style>
 	.media-grid {
-		columns: 1;
-		column-gap: 1.25rem;
-	}
-
-	@media (min-width: 620px) {
-		.media-grid {
-			columns: 2;
-		}
-	}
-
-	@media (min-width: 940px) {
-		.media-grid {
-			columns: 3;
-		}
-	}
-
-	@media (min-width: 1240px) {
-		.media-grid {
-			columns: 4;
-		}
+		columns: 240px;
+		column-gap: 1rem;
 	}
 
 	.empty-state {

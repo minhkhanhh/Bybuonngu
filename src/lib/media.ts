@@ -43,3 +43,25 @@ export const defaultBackdropSettings: BackdropSettings = {
 	columns: 6,
 	selectedIds: []
 };
+
+export type GalleryLayout = 'grid' | 'filmstrip';
+export type GallerySwapMode = 'none' | 'continuous' | 'random';
+export type GalleryMediaFilter = 'images' | 'all';
+
+export interface GallerySettings {
+	layout: GalleryLayout;
+	swapMode: GallerySwapMode;
+	intervalSec: number;
+	filmstripSpeedSec: number;
+	filmstripRows: number;
+	filmstripMedia: GalleryMediaFilter;
+}
+
+export const defaultGallerySettings: GallerySettings = {
+	layout: 'grid',
+	swapMode: 'none',
+	intervalSec: 8,
+	filmstripSpeedSec: 45,
+	filmstripRows: 3,
+	filmstripMedia: 'images'
+};

@@ -86,7 +86,7 @@
 	}
 
 	.media-card {
-		margin-bottom: 1.25rem;
+		margin-bottom: 1rem;
 		break-inside: avoid;
 	}
 

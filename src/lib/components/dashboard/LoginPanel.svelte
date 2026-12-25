@@ -1,29 +1,36 @@
 <script lang="ts">
 	import LogoMark from '../LogoMark.svelte';
+	import { Button } from '../ui/button';
+	import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../ui/card';
+	import { Input } from '../ui/input';
+	import { Label } from '../ui/label';
 
 	let { error }: { error?: string } = $props();
 </script>
 
 <section class="login-panel container">
-	<div class="login-card">
-		<LogoMark compact />
-		<p class="eyebrow">Private area</p>
-		<h1>Dashboard</h1>
-		<p class="login-copy">Nhập mật khẩu để quản lý media và xem thống kê Bybuonngu.</p>
+	<Card class="w-full max-w-[430px] rounded-3xl border-border/60 bg-[#101012]/80 shadow-2xl backdrop-blur-xl">
+		<CardHeader>
+			<LogoMark compact />
+			<p class="eyebrow">Private area</p>
+			<CardTitle>Dashboard</CardTitle>
+			<CardDescription>Nhập mật khẩu để quản lý media và xem thống kê Bybuonngu.</CardDescription>
+		</CardHeader>
+		<CardContent>
+			<form class="login-form" method="POST" action="?/login">
+				<div class="field">
+					<Label for="dashboard-password">Mật khẩu</Label>
+					<Input id="dashboard-password" type="password" name="password" autocomplete="current-password" required />
+				</div>
+				{#if error}
+					<p class="form-error" role="alert">{error}</p>
+				{/if}
+				<Button class="w-full" type="submit">Vào dashboard</Button>
+			</form>
 
-		<form class="login-form" method="POST" action="?/login">
-			<label>
-				<span>Mật khẩu</span>
-				<input type="password" name="password" autocomplete="current-password" required />
-			</label>
-			{#if error}
-				<p class="form-error" role="alert">{error}</p>
-			{/if}
-			<button class="button login-button" type="submit">Vào dashboard</button>
-		</form>
-
-		<a class="back-link" href="/">← Về trang chủ</a>
-	</div>
+			<a class="back-link" href="/">← Về trang chủ</a>
+		</CardContent>
+	</Card>
 </section>
 
 <style>
@@ -34,63 +41,20 @@
 		padding-block: 4rem;
 	}
 
-	.login-card {
-		width: min(430px, 100%);
-		border: 1px solid var(--border);
-		border-radius: 24px;
-		background: rgba(16, 16, 18, 0.82);
-		padding: clamp(1.5rem, 5vw, 2.5rem);
-		box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
-		backdrop-filter: blur(18px);
-	}
-
-	.login-card h1 {
-		margin: 0.4rem 0 0.75rem;
-		font-size: clamp(2.2rem, 7vw, 3.4rem);
-		letter-spacing: -0.05em;
-	}
-
-	.login-copy {
-		margin: 0 0 1.75rem;
-		color: var(--muted);
-	}
-
 	.login-form {
 		display: grid;
 		gap: 1rem;
 	}
 
-	.login-form label {
+	.field {
 		display: grid;
 		gap: 0.45rem;
-		color: var(--muted);
-		font-size: 0.9rem;
-	}
-
-	.login-form input {
-		width: 100%;
-		border: 1px solid var(--border-strong);
-		border-radius: 14px;
-		background: rgba(255, 255, 255, 0.04);
-		color: var(--text);
-		padding: 0.85rem 1rem;
-		outline: none;
-		transition: border-color 160ms ease, box-shadow 160ms ease;
-	}
-
-	.login-form input:focus {
-		border-color: rgba(255, 255, 255, 0.34);
-		box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
 	}
 
 	.form-error {
 		margin: 0;
 		color: #fca5a5;
 		font-size: 0.9rem;
-	}
-
-	.login-button {
-		width: 100%;
 	}
 
 	.back-link {

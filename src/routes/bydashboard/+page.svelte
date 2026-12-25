@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import BackdropSettings from '../../lib/components/dashboard/BackdropSettings.svelte';
 	import DashboardBackdrop from '../../lib/components/dashboard/DashboardBackdrop.svelte';
+	import GalleryModeSettings from '../../lib/components/dashboard/GalleryModeSettings.svelte';
 	import LoginPanel from '../../lib/components/dashboard/LoginPanel.svelte';
 	import MediaManager from '../../lib/components/dashboard/MediaManager.svelte';
 	import SecurityPanel from '../../lib/components/dashboard/SecurityPanel.svelte';
@@ -28,7 +29,11 @@
 					? 'Đã cập nhật media.'
 					: notice === 'backdrop'
 						? 'Đã lưu giao diện nền.'
-						: null
+						: notice === 'gallery'
+							? 'Đã lưu chế độ hiển thị.'
+							: notice === 'shuffled'
+								? 'Đã xáo trộn vị trí media trên trang chính.'
+								: null
 	);
 </script>
 
@@ -48,17 +53,13 @@
 			<div class="notice error" role="alert">{noticeError}</div>
 		{/if}
 
-		<header class="dashboard-header">
+		<header class="dashboard-header" id="overview">
 			<div>
 				<p class="eyebrow">Bybuonngu / private</p>
 				<h1>Dashboard</h1>
 			</div>
 			<div class="header-actions">
 				<span>Xin chào, {authedData.user.username}</span>
-				<a class="button small" href="/">Trang chủ</a>
-				<form method="POST" action="?/logout">
-					<button class="button small" type="submit">Đăng xuất</button>
-				</form>
 			</div>
 		</header>
 
@@ -84,7 +85,7 @@
 			</section>
 		</div>
 
-		<section class="panel">
+		<section class="panel" id="media">
 			<div class="panel-heading">
 				<p class="eyebrow">Media</p>
 				<h2>Quản lý ảnh & video</h2>
@@ -92,7 +93,15 @@
 			<MediaManager items={authedData.media} />
 		</section>
 
-		<section class="panel">
+		<section class="panel" id="display">
+			<div class="panel-heading">
+				<p class="eyebrow">Display mode</p>
+				<h2>Chế độ hiển thị trang chính</h2>
+			</div>
+			<GalleryModeSettings settings={authedData.gallery} orderCount={authedData.galleryOrderCount} />
+		</section>
+
+		<section class="panel" id="appearance">
 			<div class="panel-heading">
 				<p class="eyebrow">Appearance</p>
 				<h2>Phông nền dashboard</h2>
@@ -100,7 +109,7 @@
 			<BackdropSettings settings={authedData.backdrop.settings} media={authedData.media} />
 		</section>
 
-		<section class="panel narrow">
+		<section class="panel narrow" id="security">
 			<SecurityPanel error={passwordError} />
 		</section>
 	</div>
@@ -138,6 +147,7 @@
 		justify-content: space-between;
 		gap: 1.25rem;
 		margin-bottom: 1.5rem;
+		scroll-margin-top: 6rem;
 	}
 
 	.dashboard-header h1 {
@@ -156,16 +166,6 @@
 		font-size: 0.9rem;
 	}
 
-	.header-actions form {
-		display: inline-flex;
-	}
-
-	.button.small {
-		min-height: 2.4rem;
-		padding: 0.55rem 0.95rem;
-		font-size: 0.85rem;
-	}
-
 	.stats-spacing {
 		margin-bottom: 1.25rem;
 	}
@@ -182,6 +182,7 @@
 		background: rgba(8, 8, 9, 0.72);
 		padding: clamp(1rem, 3vw, 1.5rem);
 		backdrop-filter: blur(16px);
+		scroll-margin-top: 6rem;
 	}
 
 	.panel.narrow {

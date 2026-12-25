@@ -1,9 +1,10 @@
 <script lang="ts">
 	import type { LayoutProps } from './$types';
+	import '../shadcn.css';
 	import '../app.css';
 	import favicon from '#lib/assets/Byfavicon.png';
 	import CursorGlow from '../lib/components/CursorGlow.svelte';
-	import SiteHeader from '../lib/components/SiteHeader.svelte';
+	import DashboardHeader from '../lib/components/dashboard/DashboardHeader.svelte';
 	import VisitTracker from '../lib/components/VisitTracker.svelte';
 	import LogoMark from '../lib/components/LogoMark.svelte';
 
@@ -18,7 +19,7 @@
 
 <CursorGlow />
 <VisitTracker />
-<SiteHeader />
+<DashboardHeader />
 
 <main class="page-shell">
 	{@render children()}

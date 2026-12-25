@@ -1,3 +1,7 @@
+<script lang="ts">
+	import { Button } from '../../lib/components/ui/button';
+</script>
+
 <svelte:head>
 	<title>Giới thiệu — Bybuonngu</title>
 	<meta name="description" content="Giới thiệu về Bybuonngu và không gian trưng bày ảnh, video cá nhân." />
@@ -14,7 +18,7 @@
 			Mỗi khung hình là một lát cắt của những ngày đã qua: chuyển động của thành phố, ánh sáng cuối ngày, những khoảnh khắc được giữ lại để xem lại.
 		</p>
 	</div>
-	<a class="button" href="/">Xem gallery</a>
+	<Button href="/">Xem gallery</Button>
 </section>
 
 <style>

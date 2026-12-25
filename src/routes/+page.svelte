@@ -4,6 +4,11 @@
 	import Intro from '../lib/components/Intro.svelte';
 	import MediaGrid from '../lib/components/MediaGrid.svelte';
 	import MediaLightbox from '../lib/components/MediaLightbox.svelte';
+	import FilmstripGallery from '../lib/components/gallery/FilmstripGallery.svelte';
+	import ShuffleGallery from '../lib/components/gallery/ShuffleGallery.svelte';
+	import TftHistory from '../lib/components/TftHistory.svelte';
+	import { Badge } from '../lib/components/ui/badge';
+	import { Button } from '../lib/components/ui/button';
 
 	type Filter = 'all' | MediaKind;
 
@@ -18,12 +23,19 @@
 	let filter = $state<Filter>('all');
 	let selectedId = $state<string | null>(null);
 	let mediaItems = $derived(data.mediaItems);
+	let gallery = $derived(data.gallery);
 
 	let imageCount = $derived(mediaItems.filter((item) => item.kind === 'image').length);
 	let videoCount = $derived(mediaItems.filter((item) => item.kind === 'video').length);
 	let filteredItems = $derived(
 		filter === 'all' ? mediaItems : mediaItems.filter((item) => item.kind === filter)
 	);
+	let filmstripItems = $derived(
+		gallery.filmstripMedia === 'images'
+			? filteredItems.filter((item) => item.kind === 'image')
+			: filteredItems
+	);
+	let lightboxItems = $derived(gallery.layout === 'filmstrip' ? filmstripItems : filteredItems);
 
 	function selectMedia(item: MediaItem) {
 		selectedId = item.id;
@@ -50,9 +62,9 @@
 		Một không gian tối giản để xem ảnh và video — nơi từng khoảnh khắc được sắp xếp lại bằng ánh sáng, chuyển động và khoảng lặng.
 	</p>
 	<div class="hero-meta" aria-label="Thống kê media">
-		<span>{mediaItems.length} media</span>
-		<span>{imageCount} ảnh</span>
-		<span>{videoCount} video</span>
+		<Badge variant="secondary">{mediaItems.length} media</Badge>
+		<Badge variant="secondary">{imageCount} ảnh</Badge>
+		<Badge variant="secondary">{videoCount} video</Badge>
 	</div>
 </section>
 
@@ -64,23 +76,32 @@
 		</div>
 		<div class="filters" role="group" aria-label="Lọc media">
 			{#each filters as option (option.value)}
-				<button
+				<Button
 					type="button"
-					class={['filter-button', filter === option.value && 'active']}
+					variant={filter === option.value ? 'secondary' : 'ghost'}
+					size="sm"
 					aria-pressed={filter === option.value}
 					onclick={() => (filter = option.value)}
 				>
 					{option.label}
-				</button>
+				</Button>
 			{/each}
 		</div>
 	</div>
 
-	<MediaGrid items={filteredItems} onselect={selectMedia} />
+	{#if gallery.layout === 'filmstrip'}
+		<FilmstripGallery items={filmstripItems} speedSec={gallery.filmstripSpeedSec} rows={gallery.filmstripRows} onselect={selectMedia} />
+	{:else if gallery.swapMode !== 'none'}
+		<ShuffleGallery items={filteredItems} mode={gallery.swapMode} intervalSec={gallery.intervalSec} onselect={selectMedia} />
+	{:else}
+		<MediaGrid items={filteredItems} onselect={selectMedia} />
+	{/if}
 </section>
 
+<TftHistory tft={data.tft} />
+
 <MediaLightbox
-	items={filteredItems}
+	items={lightboxItems}
 	selectedId={selectedId}
 	onclose={() => (selectedId = null)}
 	onselect={selectLightboxMedia}
@@ -114,15 +135,6 @@
 		margin-top: 2rem;
 	}
 
-	.hero-meta span {
-		border: 1px solid var(--border);
-		border-radius: 999px;
-		padding: 0.45rem 0.85rem;
-		background: rgba(255, 255, 255, 0.035);
-		color: var(--muted);
-		font-size: 0.8rem;
-	}
-
 	.gallery-section {
 		padding-bottom: 7rem;
 	}
@@ -149,25 +161,6 @@
 		border-radius: 999px;
 		padding: 0.3rem;
 		background: rgba(255, 255, 255, 0.025);
-	}
-
-	.filter-button {
-		border: 0;
-		border-radius: 999px;
-		padding: 0.55rem 1rem;
-		background: transparent;
-		color: var(--muted);
-		cursor: pointer;
-		transition: color 160ms ease, background 160ms ease;
-	}
-
-	.filter-button:hover {
-		color: var(--text);
-	}
-
-	.filter-button.active {
-		background: rgba(255, 255, 255, 0.12);
-		color: #fff;
 	}
 
 	@media (max-width: 720px) {
