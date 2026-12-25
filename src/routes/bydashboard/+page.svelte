@@ -8,6 +8,7 @@
 	import SecurityPanel from '../../lib/components/dashboard/SecurityPanel.svelte';
 	import StatsCards from '../../lib/components/dashboard/StatsCards.svelte';
 	import TopMediaList from '../../lib/components/dashboard/TopMediaList.svelte';
+	import TftVisibilitySettings from '../../lib/components/dashboard/TftVisibilitySettings.svelte';
 	import VisitorsChart from '../../lib/components/dashboard/VisitorsChart.svelte';
 
 	let { data, form } = $props();
@@ -99,6 +100,14 @@
 				<h2>Chế độ hiển thị trang chính</h2>
 			</div>
 			<GalleryModeSettings settings={authedData.gallery} orderCount={authedData.galleryOrderCount} />
+		</section>
+
+		<section class="panel" id="tft">
+			<div class="panel-heading">
+				<p class="eyebrow">TFT</p>
+				<h2>Lịch sử TFT</h2>
+			</div>
+			<TftVisibilitySettings enabled={authedData.tftEnabled} />
 		</section>
 
 		<section class="panel" id="appearance">

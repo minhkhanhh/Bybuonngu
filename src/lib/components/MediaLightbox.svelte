@@ -14,6 +14,7 @@
 	} = $props();
 
 	let panel = $state<HTMLElement | undefined>(undefined);
+	let videoEl = $state<HTMLVideoElement | undefined>(undefined);
 
 	let item = $derived(items.find((media) => media.id === selectedId) ?? null);
 	let index = $derived(item ? items.findIndex((media) => media.id === item.id) : -1);
@@ -24,10 +25,21 @@
 		document.body.style.overflow = 'hidden';
 		panel.querySelector<HTMLButtonElement>('.lightbox-close')?.focus();
 
+		if (item.kind === 'video' && videoEl) {
+			videoEl.muted = false;
+			void videoEl.play().catch(() => undefined);
+		}
+
 		return () => {
 			document.body.style.overflow = '';
 		};
 	});
+
+	function unmuteVideo() {
+		if (!videoEl || !videoEl.muted) return;
+		videoEl.muted = false;
+		void videoEl.play().catch(() => undefined);
+	}
 
 	function selectOffset(offset: number) {
 		if (!item || items.length === 0) return;
@@ -63,7 +75,17 @@
 				{#if item.kind === 'image'}
 					<img src={item.src} alt={item.alt} width={item.width} height={item.height} />
 				{:else}
-					<video src={item.src} controls autoplay muted loop playsinline preload="metadata" aria-label={item.alt}></video>
+					<video
+						bind:this={videoEl}
+						src={item.src}
+						controls
+						autoplay
+						loop
+						playsinline
+						preload="metadata"
+						aria-label={item.alt}
+						onclick={unmuteVideo}
+					></video>
 				{/if}
 			</div>
 

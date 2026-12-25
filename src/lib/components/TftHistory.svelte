@@ -7,7 +7,6 @@
 		queueLabel,
 		rankIconUrl,
 		roundLabel,
-		setLabel,
 		tftIcon,
 		type TftMatch,
 		type TftProfile
@@ -355,53 +354,6 @@
 			{/if}
 		</div>
 
-		{#if tft.unitStats.length}
-			<article class="tft-card">
-				<div class="card-heading">
-					<h3>Unit Stats</h3>
-					<span class="card-hint">{setLabel(currentSet?.set ?? '')} · Ranked</span>
-				</div>
-				<div class="unit-table-wrap">
-					<table class="unit-table">
-						<thead>
-							<tr>
-								<th>Unit</th>
-								<th>Games</th>
-								<th>Avg Place</th>
-								<th>Win Rate</th>
-								<th>Top 4</th>
-								<th>LP</th>
-							</tr>
-						</thead>
-						<tbody>
-							{#each tft.unitStats as unit (unit.apiName)}
-								<tr>
-									<td>
-										<span class="unit-name-cell">
-											<img
-												class="unit-icon-sm"
-												src={tftIcon('champions', unit.apiName)}
-												alt=""
-												loading="lazy"
-												onerror={(e) => ((e.currentTarget as HTMLImageElement).style.display = 'none')}
-											/>
-											{unit.name}
-										</span>
-									</td>
-									<td>{unit.games}</td>
-									<td>{unit.avgPlace.toFixed(2)}</td>
-									<td>{pct(unit.win)}</td>
-									<td>{pct(unit.top4)}</td>
-									<td class={unit.lpDelta < 0 ? 'neg' : 'pos'}>
-										{unit.lpDelta > 0 ? '+' : ''}{unit.lpDelta}
-									</td>
-								</tr>
-							{/each}
-						</tbody>
-					</table>
-				</div>
-			</article>
-		{/if}
 	</section>
 {/if}
 
@@ -862,69 +814,6 @@
 	.page-ellipsis {
 		color: var(--faint);
 		padding: 0 0.2rem;
-	}
-
-	.unit-table-wrap {
-		overflow-x: auto;
-	}
-
-	.unit-table {
-		width: 100%;
-		border-collapse: collapse;
-		font-size: 0.82rem;
-	}
-
-	.unit-table th {
-		text-align: left;
-		color: var(--faint);
-		font-weight: 600;
-		font-size: 0.72rem;
-		text-transform: uppercase;
-		letter-spacing: 0.06em;
-		padding: 0.45rem 0.75rem;
-		border-bottom: 1px solid var(--border);
-		white-space: nowrap;
-	}
-
-	.unit-table td {
-		padding: 0.55rem 0.75rem;
-		border-bottom: 1px solid var(--border);
-		color: var(--muted);
-		white-space: nowrap;
-	}
-
-	.unit-table tbody tr:last-child td {
-		border-bottom: none;
-	}
-
-	.unit-table tbody tr:hover td {
-		color: var(--text);
-		background: rgba(255, 255, 255, 0.02);
-	}
-
-	.unit-name-cell {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.55rem;
-		color: var(--text);
-		font-weight: 500;
-	}
-
-	.unit-icon-sm {
-		width: 24px;
-		height: 24px;
-		border-radius: 6px;
-		border: 1px solid var(--border);
-		background: var(--surface-strong);
-		object-fit: cover;
-	}
-
-	.unit-table td.pos {
-		color: var(--text);
-	}
-
-	.unit-table td.neg {
-		color: var(--faint);
 	}
 
 	@media (max-width: 720px) {

@@ -158,6 +158,14 @@ export function setGallerySettings(settings: GallerySettings) {
 	setSetting('gallery_display', JSON.stringify(sanitizeGallerySettings(settings)));
 }
 
+export function getTftEnabled(): boolean {
+	return getSetting('tft_history') !== '0';
+}
+
+export function setTftEnabled(enabled: boolean) {
+	setSetting('tft_history', enabled ? '1' : '0');
+}
+
 export function getGalleryOrder(): string[] {
 	const raw = getSetting('gallery_order');
 	if (!raw) return [];

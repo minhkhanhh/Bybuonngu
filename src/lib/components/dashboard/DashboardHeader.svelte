@@ -7,6 +7,7 @@
 		{ href: '#overview', label: 'Tổng quan' },
 		{ href: '#media', label: 'Media' },
 		{ href: '#display', label: 'Chế độ' },
+		{ href: '#tft', label: 'Lịch sử TFT' },
 		{ href: '#appearance', label: 'Giao diện' },
 		{ href: '#security', label: 'Mật khẩu' }
 	];
@@ -22,7 +23,6 @@
 			{#each links as link (link.href)}
 				<a href={link.href}>{link.label}</a>
 			{/each}
-			<Button href="/" variant="ghost" size="sm">Trang chủ</Button>
 			<form method="POST" action="?/logout">
 				<Button type="submit" variant="secondary" size="sm">Đăng xuất</Button>
 			</form>

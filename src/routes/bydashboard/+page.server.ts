@@ -16,6 +16,7 @@ import {
 	getBackdropSettings,
 	getGalleryOrder,
 	getGallerySettings,
+	getTftEnabled,
 	listAllMedia,
 	listPublicMedia,
 	sanitizeBackdropSettings,
@@ -25,6 +26,7 @@ import {
 	setGalleryOrder,
 	setGallerySettings,
 	setMediaVisible,
+	setTftEnabled,
 	shuffleGalleryOrder,
 	updateMediaAlt
 } from '../../lib/server/media-store';
@@ -59,7 +61,8 @@ export const load: ServerLoad = async (event) => {
 			items: backdropItems
 		},
 		gallery,
-		galleryOrderCount: galleryOrder.length
+		galleryOrderCount: galleryOrder.length,
+		tftEnabled: getTftEnabled()
 	};
 };
 
@@ -190,6 +193,15 @@ export const actions: Actions = {
 
 		setGallerySettings(settings);
 		throw redirect(303, '/bydashboard?notice=gallery');
+	},
+
+	toggleTft: async (event) => {
+		const user = await requireDashboard(event);
+		if (!user) return fail(401, { error: 'Unauthorized' });
+
+		const formData = await event.request.formData();
+		setTftEnabled(String(formData.get('enabled') ?? '') === '1');
+		return { ok: true };
 	},
 
 	shuffleGallery: async (event) => {
